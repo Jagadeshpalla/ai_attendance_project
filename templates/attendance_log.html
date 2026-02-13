@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Attendance Logs - Smart Attendance</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+        .navbar {
+            background: white;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            padding: 15px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .navbar-brand {
+            font-size: 1.8em;
+            font-weight: 700;
+            color: #667eea;
+            text-decoration: none;
+        }
+        .nav-links {
+            display: flex;
+            gap: 30px;
+            align-items: center;
+        }
+        .nav-links a {
+            color: #555;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 1.05em;
+            padding: 8px 15px;
+            border-radius: 5px;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .nav-links a:hover, .nav-links a.active {
+            background: #667eea;
+            color: white;
+        }
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        /* Avatar styling with image support */
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+            font-size: 1.2em;
+            flex-shrink: 0;
+            overflow: hidden;
+        }
+        .user-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+        .container {
+            max-width: 1400px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+        .welcome-card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+            text-align: center;
+        }
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #f0f0f0;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        .card-header h2 {
+            color: #333;
+            font-size: 1.5em;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        /* Filter Controls */
+        .filter-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 25px;
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+        }
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            min-width: 200px;
+        }
+        .filter-group label {
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #555;
+            font-size: 0.95em;
+        }
+        .filter-group select, .filter-group input {
+            padding: 10px 15px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+        .filter-group select:focus, .filter-group input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.15);
+        }
+        .filter-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+        .btn-filter {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        .btn-filter:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        .btn-reset {
+            background: #e0e0e0;
+            color: #555;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        .btn-reset:hover {
+            background: #d0d0d0;
+        }
+        .btn-export {
+            background: linear-gradient(135deg, #ff9800 0%, #f57c00 100%);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-weight: 600;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .btn-export:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255, 152, 0, 0.4);
+        }
+        
+        /* Attendance Table */
+        .attendance-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        .attendance-table th, .attendance-table td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+        .attendance-table th {
+            background: #f8f9fa;
+            font-weight: 700;
+            color: #333;
+            font-size: 0.95em;
+        }
+        .attendance-table tr:hover {
+            background-color: #f9f9ff;
+        }
+        
+        /* Status Badges */
+        .status-badge {
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: 600;
+        }
+        .status-present { background: #e8f5e9; color: #2e7d32; }
+        .status-absent { background: #ffebee; color: #c62828; }
+        .status-late { background: #fff8e1; color: #5d4037; }
+        .status-leave { background: #e3f2fd; color: #1565c0; }
+        
+        /* Hours Worked */
+        .hours-normal { color: #2e7d32; font-weight: 600; }
+        .hours-short { color: #f44336; font-weight: 600; }
+        
+        /* Pagination */
+        .pagination-container {
+            display: flex;
+            justify-content: center;
+            margin-top: 30px;
+            gap: 5px;
+        }
+        .pagination .page-item .page-link {
+            color: #667eea;
+            border: none;
+            background: white;
+            padding: 8px 15px;
+            border-radius: 5px;
+            margin: 0 3px;
+            transition: all 0.3s;
+        }
+        .pagination .page-item.active .page-link {
+            background: #667eea;
+            color: white;
+            font-weight: 700;
+        }
+        .pagination .page-item:hover .page-link {
+            background: #e8e8ff;
+        }
+        
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+        }
+        .empty-state i {
+            font-size: 5em;
+            color: #e0e0e0;
+            margin-bottom: 20px;
+        }
+        .empty-state h3 {
+            font-size: 1.8em;
+            color: #666;
+            margin-bottom: 10px;
+        }
+        .empty-state p {
+            font-size: 1.1em;
+            color: #777;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+        
+        @media (max-width: 768px) {
+            .navbar {
+                flex-direction: column;
+                gap: 15px;
+                padding: 20px;
+            }
+            .nav-links {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+            .filter-container {
+                flex-direction: column;
+            }
+            .filter-group {
+                min-width: 100%;
+            }
+            .filter-actions {
+                width: 100%;
+                flex-direction: column;
+            }
+            .btn-filter, .btn-reset, .btn-export {
+                width: 100%;
+            }
+            .attendance-table {
+                font-size: 0.9em;
+            }
+            .attendance-table th, .attendance-table td {
+                padding: 10px 8px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <a href="{{ url_for('admin_dashboard' if is_admin else 'dashboard') }}" class="navbar-brand">
+            <i class="fas fa-history"></i> Attendance Logs
+        </a>
+        <div class="nav-links">
+            {% if is_admin %}
+            <a href="{{ url_for('admin_dashboard') }}" class="active">
+                <i class="fas fa-tachometer-alt"></i> Admin Dashboard
+            </a>
+            {% else %}
+            <a href="{{ url_for('dashboard') }}" class="active">
+                <i class="fas fa-tachometer-alt"></i> Dashboard
+            </a>
+            {% endif %}
+            <a href="{{ url_for('logout') }}">
+                <i class="fas fa-sign-out-alt"></i> Logout
+            </a>
+        </div>
+        <div class="user-info">
+            <div class="user-avatar">
+                {{ current_user.full_name[0]|upper }}
+            </div>
+            <span style="font-weight: 600; color: #333;">
+                {{ current_user.full_name }} 
+                {% if is_admin %}(Admin){% endif %}
+            </span>
+        </div>
+    </nav>
+
+    <div class="container">
+        <!-- Welcome Card -->
+        <div class="welcome-card">
+            <h1><i class="fas fa-history"></i> Attendance Records</h1>
+            <p>
+                {% if is_admin %}
+                    View and manage attendance records for all employees
+                {% else %}
+                    Your personal attendance history and work hours
+                {% endif %}
+            </p>
+        </div>
+        
+        <!-- Filter Controls -->
+        <div class="card">
+            <div class="card-header">
+                <h2><i class="fas fa-filter"></i> Filter Records</h2>
+                {% if is_admin %}
+                <a href="{{ url_for('export_csv') }}" class="btn btn-export">
+                    <i class="fas fa-file-export"></i> Export to CSV
+                </a>
+                {% endif %}
+            </div>
+            
+            <form method="GET" action="{{ url_for('attendance_logs') }}" class="filter-container">
+                <!-- Date Range -->
+                <div class="filter-group">
+                    <label for="start_date"><i class="fas fa-calendar-alt me-2"></i> Start Date</label>
+                    <input type="date" id="start_date" name="start_date" 
+                           value="{{ start_date }}" 
+                           max="{{ end_date if end_date else '' }}">
+                </div>
+                
+                <div class="filter-group">
+                    <label for="end_date"><i class="fas fa-calendar-alt me-2"></i> End Date</label>
+                    <input type="date" id="end_date" name="end_date" 
+                           value="{{ end_date }}" 
+                           min="{{ start_date if start_date else '' }}"
+                           max="{{ 'today' }}">
+                </div>
+                
+                <!-- Status Filter -->
+                <div class="filter-group">
+                    <label for="status"><i class="fas fa-tag me-2"></i> Status</label>
+                    <select id="status" name="status">
+                        {% for status in statuses %}
+                            <option value="{{ status }}" 
+                                    {% if status_filter == status %}selected{% endif %}>
+                                {{ status|capitalize }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <!-- Employee Search (Admin Only) -->
+                {% if is_admin %}
+                <div class="filter-group">
+                    <label for="search"><i class="fas fa-search me-2"></i> Employee</label>
+                    <input type="text" id="search" name="search" 
+                           value="{{ search_query }}" 
+                           placeholder="Search by name, email, or username...">
+                </div>
+                {% endif %}
+                
+                <!-- Filter Actions -->
+                <div class="filter-actions">
+                    <button type="submit" class="btn btn-filter">
+                        <i class="fas fa-search me-2"></i>Apply Filters
+                    </button>
+                    <a href="{{ url_for('attendance_logs') }}" class="btn btn-reset">
+                        <i class="fas fa-undo me-2"></i>Reset Filters
+                    </a>
+                </div>
+            </form>
+        </div>
+        
+        <!-- Attendance Records Table -->
+        <div class="card">
+            <div class="card-header">
+                <h2><i class="fas fa-list"></i> Attendance Records</h2>
+                <div>
+                    <span class="badge bg-primary">
+                        {{ records.total }} total records
+                    </span>
+                    {% if start_date or end_date or status_filter != 'all' or search_query %}
+                    <span class="badge bg-success ms-2">
+                        {{ records.items|length }} filtered
+                    </span>
+                    {% endif %}
+                </div>
+            </div>
+            
+            {% if records.items %}
+            <div style="overflow-x: auto;">
+                <table class="attendance-table">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            {% if is_admin %}
+                            <th>Employee</th>
+                            <th>Email</th>
+                            {% endif %}
+                            <th>Check-in</th>
+                            <th>Check-out</th>
+                            <th>Hours Worked</th>
+                            <th>Status</th>
+                            {% if is_admin %}
+                            <th>Actions</th>
+                            {% endif %}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for record in records.items %}
+                        <tr>
+                            <td>
+                                <div><strong>{{ record.date.strftime('%b %d, %Y') }}</strong></div>
+                                <div class="text-muted">{{ record.date.strftime('%A') }}</div>
+                            </td>
+                            
+                            {% if is_admin %}
+                            <td>
+                                <div style="display: flex; align-items: center; gap: 10px;">
+                                    <!-- ✅ CORRECTED: record.user (not item.employee) + image tag with fallback -->
+                                    <div class="user-avatar" style="width: 35px; height: 35px; background: #667eea;">
+                                        <img src="" class="avatar-img" 
+                                             alt="{{ record.user.full_name }}" 
+                                             data-username="{{ record.user.username }}">
+                                    </div>
+                                    <div>
+                                        <div style="font-weight: 600;">{{ record.user.full_name }}</div>
+                                        <div class="text-muted">@{{ record.user.username }}</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>{{ record.user.email }}</td>
+                            {% endif %}
+                            
+                            <td>
+                                {% if record.check_in %}
+                                    {{ record.check_in.strftime('%I:%M %p') }}
+                                    <div class="text-muted">{{ record.check_in.strftime('%b %d') }}</div>
+                                {% else %}
+                                    <span class="text-muted">-</span>
+                                {% endif %}
+                            </td>
+                            
+                            <td>
+                                {% if record.check_out %}
+                                    {{ record.check_out.strftime('%I:%M %p') }}
+                                    <div class="text-muted">{{ record.check_out.strftime('%b %d') }}</div>
+                                {% else %}
+                                    <span class="text-muted">-</span>
+                                {% endif %}
+                            </td>
+                            
+                            <td>
+                                {% if record.check_in and record.check_out %}
+                                    {% set diff = record.check_out - record.check_in %}
+                                    {% set hours = diff.seconds // 3600 %}
+                                    {% set minutes = (diff.seconds % 3600) // 60 %}
+                                    <span class="{% if hours < 9 %}hours-short{% else %}hours-normal{% endif %}">
+                                        {{ hours }}h {{ minutes }}m
+                                    </span>
+                                    {% if hours < 9 %}
+                                        <div class="text-danger mt-1">
+                                            <i class="fas fa-exclamation-triangle"></i> Below 9h
+                                        </div>
+                                    {% endif %}
+                                {% else %}
+                                    <span class="text-muted">-</span>
+                                {% endif %}
+                            </td>
+                            
+                            <td>
+                                {% if record.status == 'Present' %}
+                                    <span class="status-badge status-present">
+                                        <i class="fas fa-check-circle me-1"></i>Present
+                                    </span>
+                                {% elif record.status == 'Late' %}
+                                    <span class="status-badge status-late">
+                                        <i class="fas fa-clock me-1"></i>Late
+                                    </span>
+                                {% elif record.status == 'Absent' %}
+                                    <span class="status-badge status-absent">
+                                        <i class="fas fa-times-circle me-1"></i>Absent
+                                    </span>
+                                {% elif record.status == 'Leave' %}
+                                    <span class="status-badge status-leave">
+                                        <i class="fas fa-umbrella-beach me-1"></i>On Leave
+                                    </span>
+                                {% endif %}
+                            </td>
+                            
+                            {% if is_admin %}
+                            <td>
+                                <a href="{{ url_for('attendance_logs', user_id=record.user_id) }}" 
+                                   class="btn btn-sm btn-primary">
+                                    <i class="fas fa-eye"></i> View History
+                                </a>
+                            </td>
+                            {% endif %}
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            
+            <!-- Pagination -->
+            <div class="pagination-container">
+                <nav aria-label="Page navigation">
+                    <ul class="pagination">
+                        {% if records.has_prev %}
+                        <li class="page-item">
+                            <a class="page-link" href="{{ url_for('attendance_logs', 
+                                page=records.prev_num,
+                                start_date=start_date,
+                                end_date=end_date,
+                                status=status_filter,
+                                search=search_query) }}">
+                                <i class="fas fa-chevron-left"></i> Previous
+                            </a>
+                        </li>
+                        {% endif %}
+                        
+                        {% for page_num in records.iter_pages(left_edge=2, right_edge=2, left_current=2, right_current=2) %}
+                            {% if page_num %}
+                                {% if page_num == records.page %}
+                                <li class="page-item active">
+                                    <span class="page-link">{{ page_num }}</span>
+                                </li>
+                                {% else %}
+                                <li class="page-item">
+                                    <a class="page-link" href="{{ url_for('attendance_logs', 
+                                        page=page_num,
+                                        start_date=start_date,
+                                        end_date=end_date,
+                                        status=status_filter,
+                                        search=search_query) }}">
+                                        {{ page_num }}
+                                    </a>
+                                </li>
+                                {% endif %}
+                            {% else %}
+                                <li class="page-item disabled">
+                                    <span class="page-link">...</span>
+                                </li>
+                            {% endif %}
+                        {% endfor %}
+                        
+                        {% if records.has_next %}
+                        <li class="page-item">
+                            <a class="page-link" href="{{ url_for('attendance_logs', 
+                                page=records.next_num,
+                                start_date=start_date,
+                                end_date=end_date,
+                                status=status_filter,
+                                search=search_query) }}">
+                                Next <i class="fas fa-chevron-right"></i>
+                            </a>
+                        </li>
+                        {% endif %}
+                    </ul>
+                </nav>
+            </div>
+            
+            {% else %}
+            <!-- Empty State -->
+            <div class="empty-state">
+                <i class="fas fa-clipboard-list"></i>
+                <h3>No Attendance Records Found</h3>
+                <p>
+                    {% if start_date or end_date or status_filter != 'all' or search_query %}
+                        Try adjusting your filters to see more records.
+                    {% else %}
+                        {% if is_admin %}
+                            No attendance records have been logged yet. Employees need to check in/out using the dashboard.
+                        {% else %}
+                            You haven't logged any attendance yet. Please check in using your dashboard.
+                        {% endif %}
+                    {% endif %}
+                </p>
+                
+                {% if is_admin %}
+                <a href="{{ url_for('admin_dashboard') }}" class="btn btn-primary mt-4">
+                    <i class="fas fa-tachometer-alt me-2"></i>Go to Admin Dashboard
+                </a>
+                {% else %}
+                <a href="{{ url_for('dashboard') }}" class="btn btn-primary mt-4">
+                    <i class="fas fa-user-clock me-2"></i>Go to My Dashboard
+                </a>
+                {% endif %}
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Set today's date as max for end_date
+            const today = new Date().toISOString().split('T')[0];
+            const endDateInput = document.getElementById('end_date');
+            if (endDateInput) {
+                endDateInput.setAttribute('max', today);
+            }
+            
+            // Auto-submit form when status changes
+            const statusSelect = document.getElementById('status');
+            if (statusSelect) {
+                statusSelect.addEventListener('change', function() {
+                    this.form.submit();
+                });
+            }
+            
+            // Show toast for flash messages
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        showToast('{{ category }}', '{{ message|capitalize }}');
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+            
+            // ========== MULTI-FORMAT AVATAR LOADER (FOR ATTENDANCE LOGS) ==========
+            const basePath = "{{ url_for('static', filename='images/known_faces/') }}";
+            const defaultAvatar = "{{ url_for('static', filename='images/default-avatar.png') }}";
+            const formats = ['.jpg', '.jpeg', '.png', '.webp', '.gif'];
+            
+            function loadAvatar(imgElement) {
+                const username = imgElement.getAttribute('data-username');
+                let currentIndex = 0;
+                
+                function tryNextFormat() {
+                    if (currentIndex >= formats.length) {
+                        // All formats failed - use first-letter fallback
+                        const parent = imgElement.parentElement;
+                        parent.classList.add('initials');
+                        parent.textContent = username.charAt(0).toUpperCase();
+                        console.log(`✅ Using first-letter avatar for ${username}`);
+                        return;
+                    }
+                    
+                    const format = formats[currentIndex];
+                    const testImg = new Image();
+                    
+                    testImg.onload = function() {
+                        imgElement.src = basePath + username + format;
+                        console.log(`✅ Loaded ${username}${format}`);
+                    };
+                    
+                    testImg.onerror = function() {
+                        currentIndex++;
+                        tryNextFormat();
+                    };
+                    
+                    testImg.src = basePath + username + format;
+                }
+                
+                tryNextFormat();
+            }
+            
+            // Apply to all avatars in attendance logs table
+            document.querySelectorAll('.avatar-img').forEach(img => {
+                loadAvatar(img);
+            });
+        });
+        
+        function showToast(type, message) {
+            const toastEl = document.createElement('div');
+            toastEl.className = `toast align-items-center text-white bg-${type === 'success' ? 'success' : type === 'danger' ? 'danger' : 'info'} border-0`;
+            toastEl.role = 'alert';
+            toastEl.style = 'position: fixed; top: 20px; right: 20px; z-index: 9999; min-width: 300px; box-shadow: 0 4px 12px rgba(0,0,0,0.15);';
+            toastEl.innerHTML = `
+                <div class="d-flex align-items-center">
+                    <div class="toast-body">
+                        <strong>${type === 'success' ? '✅' : type === 'danger' ? '❌' : 'ℹ️'} ${message}</strong>
+                    </div>
+                    <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+                </div>
+            `;
+            
+            document.body.appendChild(toastEl);
+            const toast = new bootstrap.Toast(toastEl, { delay: 3000 });
+            toast.show();
+            
+            setTimeout(() => {
+                toastEl.remove();
+            }, 3500);
+        }
+    </script>
+</body>
+</html>

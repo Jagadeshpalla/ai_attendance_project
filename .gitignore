@@ -1,0 +1,20 @@
+# Python
+venv/
+.env
+__pycache__/
+*.pyc
+
+# Models & Data
+*.pkl
+*.h5
+*.joblib
+*.onnx
+data/
+dataset/
+faces/
+embeddings/
+recordings/
+
+# OS
+.DS_Store
+Thumbs.db

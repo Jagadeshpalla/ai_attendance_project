@@ -1,0 +1,1696 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Smart Attendance</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+        .navbar {
+            background: white;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            padding: 15px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .navbar-brand {
+            font-size: 1.8em;
+            font-weight: 700;
+            color: #667eea;
+            text-decoration: none;
+        }
+        .navbar-brand i {
+            margin-right: 10px;
+        }
+        .nav-links {
+            display: flex;
+            gap: 30px;
+            align-items: center;
+        }
+        .nav-links a {
+            color: #555;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 1.05em;
+            padding: 8px 15px;
+            border-radius: 5px;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .nav-links a:hover, .nav-links a.active {
+            background: #667eea;
+            color: white;
+        }
+        .nav-links a i {
+            font-size: 1.1em;
+        }
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        /* CRITICAL: Profile image styling - SAME SIZE AS CURRENT FIRST LETTER */
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            overflow: hidden;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .user-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+        .container {
+            max-width: 1400px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+        .welcome-card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+            text-align: center;
+        }
+        .welcome-card h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 2.2em;
+        }
+        .welcome-card p {
+            color: #666;
+            font-size: 1.1em;
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+        .stat-card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            text-align: center;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        .stat-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.15);
+        }
+        .stat-card .icon {
+            font-size: 3em;
+            margin-bottom: 15px;
+        }
+        .stat-card.green .icon { color: #4caf50; }
+        .stat-card.blue .icon { color: #2196f3; }
+        .stat-card.orange .icon { color: #ff9800; }
+        .stat-card.purple .icon { color: #9c27b0; }
+        .stat-card .number {
+            font-size: 2.5em;
+            font-weight: 700;
+            margin-bottom: 10px;
+            color: #333;
+        }
+        .stat-card .label {
+            color: #666;
+            font-size: 1.1em;
+            font-weight: 600;
+        }
+        .main-content {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+        @media (max-width: 992px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+        .card-header h2 {
+            color: #333;
+            font-size: 1.5em;
+            font-weight: 700;
+        }
+        .card-header h2 i {
+            margin-right: 10px;
+            color: #667eea;
+        }
+        .time-display {
+            font-size: 4em;
+            font-weight: 700;
+            color: #333;
+            margin: 20px 0;
+            text-align: center;
+            font-family: 'Courier New', monospace;
+        }
+        .date-display {
+            font-size: 1.2em;
+            color: #666;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .attendance-status {
+            text-align: center;
+            margin: 30px 0;
+            padding: 25px;
+            border-radius: 10px;
+            background: #f8f9fa;
+        }
+        .status-badge {
+            display: inline-block;
+            padding: 10px 30px;
+            border-radius: 50px;
+            font-size: 1.3em;
+            font-weight: 700;
+            margin: 10px 0;
+        }
+        .status-present {
+            background: linear-gradient(135deg, #4caf50 0%, #45a049 100%);
+            color: white;
+        }
+        .status-absent {
+            background: linear-gradient(135deg, #f44336 0%, #d32f2f 100%);
+            color: white;
+        }
+        .status-late {
+            background: linear-gradient(135deg, #ff9800 0%, #f57c00 100%);
+            color: white;
+        }
+        .status-onleave {
+            background: linear-gradient(135deg, #2196f3 0%, #1976d2 100%);
+            color: white;
+        }
+        .btn-checkin, .btn-checkout {
+            width: 100%;
+            padding: 15px;
+            font-size: 1.2em;
+            font-weight: 700;
+            border-radius: 10px;
+            margin: 10px 0;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+        .btn-checkin {
+            background: linear-gradient(135deg, #4caf50 0%, #45a049 100%);
+            color: white;
+            border: none;
+        }
+        .btn-checkin:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(76, 175, 80, 0.4);
+        }
+        .btn-checkin:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+        .btn-checkout {
+            background: linear-gradient(135deg, #f44336 0%, #d32f2f 100%);
+            color: white;
+            border: none;
+        }
+        .btn-checkout:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(244, 67, 54, 0.4);
+        }
+        .btn-checkout:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+        .btn-leave {
+            background: linear-gradient(135deg, #2196f3 0%, #1976d2 100%);
+            color: white;
+            width: 100%;
+            padding: 12px;
+            border-radius: 8px;
+            font-weight: 600;
+            border: none;
+            margin-top: 15px;
+            transition: all 0.3s;
+        }
+        .btn-leave:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(33, 150, 243, 0.4);
+        }
+        .work-hours {
+            text-align: center;
+            margin: 25px 0;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+        .work-hours .label {
+            font-size: 1.1em;
+            color: #666;
+            margin-bottom: 10px;
+        }
+        .work-hours .hours {
+            font-size: 2em;
+            font-weight: 700;
+            color: #333;
+        }
+        .work-hours .warning {
+            color: #f44336;
+            font-weight: 600;
+            margin-top: 10px;
+            display: none;
+        }
+        .leave-form {
+            margin-top: 20px;
+        }
+        .leave-form .form-group {
+            margin-bottom: 15px;
+        }
+        .leave-form label {
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #555;
+            display: block;
+        }
+        .leave-form input, .leave-form select, .leave-form textarea {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+        .leave-form input:focus, .leave-form select:focus, .leave-form textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        .holiday-list {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        .holiday-item {
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .holiday-item:last-child {
+            border-bottom: none;
+        }
+        .holiday-date {
+            font-weight: 700;
+            color: #667eea;
+            font-size: 1.1em;
+        }
+        .holiday-name {
+            color: #333;
+            font-weight: 600;
+        }
+        .upcoming {
+            background: #e8f5e9;
+        }
+        .recent-activity-item {
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .recent-activity-item:last-child {
+            border-bottom: none;
+        }
+        .activity-info {
+            flex: 1;
+        }
+        .activity-info .title {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 5px;
+        }
+        .activity-info .desc {
+            color: #666;
+            font-size: 0.9em;
+        }
+        .activity-time {
+            color: #999;
+            font-size: 0.9em;
+            text-align: right;
+            min-width: 80px;
+        }
+        .modal-content {
+            border-radius: 15px;
+            border: none;
+        }
+        .modal-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 15px 15px 0 0 !important;
+        }
+        .modal-title {
+            font-weight: 700;
+            font-size: 1.3em;
+        }
+        .close {
+            color: white;
+            opacity: 1;
+        }
+        .insufficient-hours-modal .modal-body {
+            text-align: center;
+            padding: 40px;
+        }
+        .insufficient-hours-modal .warning-icon {
+            font-size: 5em;
+            color: #ff9800;
+            margin-bottom: 20px;
+        }
+        .insufficient-hours-modal .message {
+            font-size: 1.3em;
+            color: #333;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+        .insufficient-hours-modal .current-hours {
+            font-size: 2.5em;
+            font-weight: 700;
+            color: #ff9800;
+            margin: 20px 0;
+        }
+        .insufficient-hours-modal .required-hours {
+            color: #666;
+            font-size: 1.1em;
+        }
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 9999;
+            min-width: 300px;
+            border-radius: 10px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+        }
+        .toast.success {
+            background: linear-gradient(135deg, #4caf50 0%, #45a049 100%);
+            color: white;
+        }
+        .toast.error {
+            background: linear-gradient(135deg, #f44336 0%, #d32f2f 100%);
+            color: white;
+        }
+        .toast.warning {
+            background: linear-gradient(135deg, #ff9800 0%, #f57c00 100%);
+            color: white;
+        }
+        /* Camera Status Indicator */
+        #cameraStatus {
+            margin-top: 15px;
+            padding: 12px 15px;
+            border-radius: 8px;
+            display: none;
+            text-align: center;
+            font-weight: 600;
+        }
+        #cameraStatus.success {
+            background: #e8f5e9;
+            color: #2e7d32;
+            border-left: 4px solid #4caf50;
+        }
+        #cameraStatus.error {
+            background: #ffebee;
+            color: #c62828;
+            border-left: 4px solid #f44336;
+        }
+        #cameraStatus.info {
+            background: #e3f2fd;
+            color: #1565c0;
+            border-left: 4px solid #2196f3;
+        }
+        #camera-container {
+            text-align: center;
+            margin: 20px 0;
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            display: none;
+        }
+        #video {
+            border-radius: 10px;
+            border: 3px solid #667eea;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            max-width: 100%;
+            height: auto;
+        }
+        /* Holiday Card Styling - INDIAN FESTIVALS */
+        .holiday-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            margin-bottom: 15px;
+            border-left: 4px solid #667eea;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .holiday-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 16px rgba(0,0,0,0.12);
+        }
+        .holiday-card.national {
+            border-left-color: #ff9800;
+        }
+        .holiday-card.festival {
+            border-left-color: #e91e63;
+        }
+        .holiday-card.religious {
+            border-left-color: #3f51b5;
+        }
+        .holiday-name {
+            font-size: 1.25em;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .holiday-date-badge {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.95em;
+        }
+        .holiday-date-badge.national {
+            background: linear-gradient(135deg, #ff9800 0%, #f57c00 100%);
+        }
+        .holiday-date-badge.festival {
+            background: linear-gradient(135deg, #e91e63 0%, #c2185b 100%);
+        }
+        .holiday-date-badge.religious {
+            background: linear-gradient(135deg, #3f51b5 0%, #303f9f 100%);
+        }
+        .holiday-date-full {
+            color: #666;
+            font-size: 0.95em;
+            margin-top: 5px;
+        }
+        .holiday-description {
+            color: #555;
+            line-height: 1.5;
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid #eee;
+            font-size: 0.95em;
+        }
+        .holiday-type {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 15px;
+            font-size: 0.85em;
+            font-weight: 600;
+            margin-top: 8px;
+        }
+        .holiday-type.national {
+            background: #fff8e1;
+            color: #5d4037;
+        }
+        .holiday-type.festival {
+            background: #fce4ec;
+            color: #c2185b;
+        }
+        .holiday-type.religious {
+            background: #e8eaf6;
+            color: #303f9f;
+        }
+        .holiday-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+            padding: 15px;
+        }
+        .holiday-year-section {
+            margin-bottom: 30px;
+        }
+        .holiday-year-title {
+            font-size: 1.5em;
+            font-weight: 700;
+            color: #667eea;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #f0f0f0;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .holiday-year-title i {
+            color: #ff9800;
+        }
+        .holiday-count-badge {
+            background: #e8f5e9;
+            color: #2e7d32;
+            padding: 3px 10px;
+            border-radius: 15px;
+            font-weight: 600;
+            margin-left: 10px;
+        }
+        .holiday-flag {
+            font-size: 1.4em;
+            margin-right: 8px;
+        }
+        .festival-icon {
+            font-size: 1.3em;
+            margin-right: 8px;
+        }
+        @media (max-width: 768px) {
+            .navbar {
+                flex-direction: column;
+                gap: 15px;
+                padding: 20px;
+            }
+            .nav-links {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            .time-display {
+                font-size: 2.5em;
+            }
+            .holiday-grid {
+                grid-template-columns: 1fr;
+            }
+            .user-info {
+                flex-direction: column;
+                gap: 10px;
+                align-items: center;
+            }
+            .user-info .btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <a href="#" class="navbar-brand">
+            <i class="fas fa-user-clock"></i> Smart Attendance
+        </a>
+        <div class="nav-links">
+            <a href="{{ url_for('dashboard') }}" class="active">
+                <i class="fas fa-tachometer-alt"></i> Dashboard
+            </a>
+            <a href="#" data-bs-toggle="modal" data-bs-target="#leavesModal">
+                <i class="fas fa-umbrella-beach"></i> Leaves
+            </a>
+            <a href="#" data-bs-toggle="modal" data-bs-target="#holidaysModal">
+                <i class="fas fa-calendar-day"></i> Holidays
+            </a>
+            <a href="{{ url_for('attendance_logs') }}">
+                <i class="fas fa-history"></i> Attendance Log
+            </a>
+        </div>
+        <div class="user-info">
+            <!-- PROFILE IMAGE (40x40) - BEFORE NAME -->
+            <div class="user-avatar">
+                <img src="" class="avatar-img" alt="{{ current_user.full_name }}" data-username="{{ current_user.username }}">
+            </div>
+            <!-- NAME - AFTER IMAGE -->
+            <span style="font-weight: 600; color: #333;">{{ current_user.full_name }}</span>
+            <!-- LOGOUT BUTTON - AFTER NAME -->
+            <a href="{{ url_for('logout') }}" class="btn btn-danger" style="padding: 8px 20px;">
+                <i class="fas fa-sign-out-alt"></i> Logout
+            </a>
+        </div>
+    </nav>
+    
+    <div class="container">
+        <!-- Welcome Card - WITH PROFILE IMAGE BEFORE NAME -->
+        <div class="welcome-card">
+            <div style="display: flex; align-items: center; gap: 20px; justify-content: center; margin-bottom: 15px;">
+                <!-- Profile Image (70x70) - BEFORE NAME -->
+                <div class="user-avatar" style="width: 70px; height: 70px; flex-shrink: 0; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                    <img src="" class="avatar-img" alt="{{ current_user.full_name }}" data-username="{{ current_user.username }}">
+                </div>
+                <!-- Welcome Message - AFTER IMAGE -->
+                <h1 style="margin: 0; color: #333; font-size: 2.2em;">
+                    Welcome, <span style="color: #667eea; font-weight: 700;">{{ current_user.full_name }}</span>!
+                </h1>
+            </div>
+            <p style="text-align: center; color: #666; font-size: 1.1em; margin-top: 10px;">
+                <i class="fas fa-clock me-2"></i>Manage your attendance, leaves, and track your work hours
+            </p>
+        </div>
+        
+        <!-- Statistics Cards -->
+        <div class="stats-grid">
+            <div class="stat-card green">
+                <div class="icon">
+                    <i class="fas fa-calendar-check"></i>
+                </div>
+                <div class="number">{{ monthly_records|length }}</div>
+                <div class="label">Days Present (This Month)</div>
+            </div>
+            <div class="stat-card blue">
+                <div class="icon">
+                    <i class="fas fa-clock"></i>
+                </div>
+                <div class="number">{{ total_work_hours }}</div>
+                <div class="label">Total Hours (This Month)</div>
+            </div>
+            <div class="stat-card orange">
+                <div class="icon">
+                    <i class="fas fa-clipboard-list"></i>
+                </div>
+                <div class="number">{{ pending_leaves_count }}</div>
+                <div class="label">Pending Leave Requests</div>
+            </div>
+            <div class="stat-card purple">
+                <div class="icon">
+                    <i class="fas fa-percentage"></i>
+                </div>
+                <div class="number">{{ attendance_percentage }}%</div>
+                <div class="label">Attendance Percentage</div>
+            </div>
+        </div>
+        
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Left Column - Attendance Controls -->
+            <div>
+                <div class="card">
+                    <div class="card-header">
+                        <h2><i class="fas fa-clock"></i> Daily Attendance</h2>
+                        <span id="currentTime" class="time-display">00:00:00</span>
+                    </div>
+                    <div class="date-display">
+                        <i class="fas fa-calendar-alt"></i>
+                        <span id="currentDate">{{ today.strftime('%A, %B %d, %Y') }}</span>
+                    </div>
+                    <!-- Attendance Status -->
+                    <div class="attendance-status">
+                        {% if today_attendance %}
+                            {% if today_attendance.status == 'Leave' %}
+                                <div class="status-badge status-onleave">
+                                    <i class="fas fa-umbrella-beach"></i> On Leave Today
+                                </div>
+                            {% elif today_attendance.check_out %}
+                                <div class="status-badge status-present">
+                                    <i class="fas fa-check-circle"></i> Checked Out
+                                </div>
+                                <div class="work-hours">
+                                    <div class="label">Total Work Hours Today:</div>
+                                    <div class="hours" id="workedHours">
+                                        {{ worked_hours }}
+                                    </div>
+                                    {% if worked_hours_float < 9 %}
+                                        <div class="warning" id="hoursWarning">
+                                            <i class="fas fa-exclamation-triangle"></i>
+                                            Below required 9 hours
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            {% else %}
+                                <div class="status-badge status-present">
+                                    <i class="fas fa-sign-in-alt"></i> Checked In
+                                </div>
+                                <div class="work-hours">
+                                    <div class="label">Hours Worked So Far:</div>
+                                    <div class="hours" id="currentHours">00:00</div>
+                                    <div class="label" style="margin-top: 10px; font-size: 0.9em; color: #666;">
+                                        Check-in Time: {{ today_attendance.check_in.strftime('%I:%M %p') }}
+                                    </div>
+                                </div>
+                            {% endif %}
+                        {% else %}
+                            <div class="status-badge status-absent">
+                                <i class="fas fa-times-circle"></i> Not Checked In
+                            </div>
+                            <div class="work-hours">
+                                <div class="label">Required Work Hours:</div>
+                                <div class="hours">9 Hours</div>
+                                <div class="label" style="margin-top: 10px; font-size: 0.9em; color: #f44336;">
+                                    <i class="fas fa-info-circle"></i> Check-in after 10:00 AM
+                                </div>
+                            </div>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Camera Container -->
+                    <div id="camera-container">
+                        <video id="video" width="320" height="240" autoplay playsinline style="border-radius: 10px; border: 3px solid #667eea; box-shadow: 0 5px 15px rgba(0,0,0,0.2);"></video>
+                        <canvas id="canvas" width="320" height="240" style="display:none;"></canvas>
+                    </div>
+                    
+                    <!-- Action Buttons -->
+                    <div style="display: flex; gap: 15px; margin-top: 20px;">
+                        {% if not today_attendance %}
+                            <!-- Check-in: Requires camera -->
+                            <button id="start-camera" class="btn-checkin">
+                                <i class="fas fa-video" id="cameraIcon"></i>
+                                <span id="cameraButtonText">Start Camera</span>
+                            </button>
+                        {% elif not today_attendance.check_out %}
+                            <!-- Check-out: No camera needed, direct checkout -->
+                            <button id="checkout-btn" class="btn-checkout">
+                                <i class="fas fa-sign-out-alt"></i> Check Out Now
+                            </button>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Status Messages -->
+                    <div id="cameraStatus"></div>
+                    <div id="result" style="margin-top: 20px; text-align: center;"></div>
+                </div>
+                
+                <!-- Recent Activity -->
+                <div class="card">
+                    <div class="card-header">
+                        <h2><i class="fas fa-history"></i> Recent Activity</h2>
+                    </div>
+                    <div style="max-height: 300px; overflow-y: auto;">
+                        {% if monthly_records %}
+                            {% for record in monthly_records[:10] %}
+                                <div class="recent-activity-item">
+                                    <div class="activity-info">
+                                        <div class="title">
+                                            {% if record.check_out %}
+                                                <i class="fas fa-sign-out-alt" style="color: #f44336;"></i> Checked Out
+                                            {% else %}
+                                                <i class="fas fa-sign-in-alt" style="color: #4caf50;"></i> Checked In
+                                            {% endif %}
+                                        </div>
+                                        <div class="desc">
+                                            {{ record.date.strftime('%B %d, %Y') }} -
+                                            {{ record.check_in.strftime('%I:%M %p') if record.check_in else 'N/A' }}
+                                            {% if record.check_out %}
+                                                to {{ record.check_out.strftime('%I:%M %p') }}
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                    <div class="activity-time">
+                                        {% if record.status == 'Late' %}
+                                            <span style="color: #ff9800; font-weight: 600;">Late</span>
+                                        {% elif record.status == 'Leave' %}
+                                            <span style="color: #2196f3; font-weight: 600;">Leave</span>
+                                        {% else %}
+                                            <span style="color: #4caf50; font-weight: 600;">On Time</span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        {% else %}
+                            <div style="text-align: center; padding: 40px; color: #999;">
+                                <i class="fas fa-info-circle" style="font-size: 3em; margin-bottom: 10px;"></i>
+                                <p>No attendance records yet</p>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Right Column - Quick Info -->
+            <div>
+                <!-- Upcoming Holidays -->
+                <div class="card">
+                    <div class="card-header">
+                        <h2><i class="fas fa-calendar-day"></i> Upcoming Holidays</h2>
+                        <button class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#holidaysModal">
+                            <i class="fas fa-eye"></i> View All ({{ all_holidays|length }} holidays)
+                        </button>
+                    </div>
+                    <div class="holiday-list">
+                        {% for holiday in upcoming_holidays[:5] %}
+                            <div class="holiday-item upcoming">
+                                <div>
+                                    <div class="holiday-date">
+                                        <i class="fas fa-calendar"></i>
+                                        {{ holiday.date.strftime('%b %d, %Y') }}
+                                    </div>
+                                    <div class="holiday-name">
+                                        {{ holiday.name }}
+                                    </div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                        {% if upcoming_holidays|length == 0 %}
+                            <div style="text-align: center; padding: 30px; color: #999;">
+                                <i class="fas fa-check-circle" style="font-size: 3em; margin-bottom: 10px;"></i>
+                                <p>No upcoming holidays</p>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <!-- Leave Balance -->
+                <div class="card">
+                    <div class="card-header">
+                        <h2><i class="fas fa-clipboard-list"></i> Leave Balance</h2>
+                        <button class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#leavesModal">
+                            <i class="fas fa-plus"></i> Apply Leave
+                        </button>
+                    </div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 20px;">
+                        <div style="text-align: center; padding: 15px; background: #e8f5e9; border-radius: 10px;">
+                            <div style="font-size: 2em; font-weight: 700; color: #2e7d32;">{{ leave_balance.sick }}</div>
+                            <div style="color: #555; margin-top: 5px;">Sick Leave</div>
+                        </div>
+                        <div style="text-align: center; padding: 15px; background: #e3f2fd; border-radius: 10px;">
+                            <div style="font-size: 2em; font-weight: 700; color: #1565c0;">{{ leave_balance.casual }}</div>
+                            <div style="color: #555; margin-top: 5px;">Casual Leave</div>
+                        </div>
+                        <div style="text-align: center; padding: 15px; background: #fff8e1; border-radius: 10px;">
+                            <div style="font-size: 2em; font-weight: 700; color: #5d4037;">{{ leave_balance.earned }}</div>
+                            <div style="color: #555; margin-top: 5px;">Earned Leave</div>
+                        </div>
+                        <div style="text-align: center; padding: 15px; background: #fce4ec; border-radius: 10px;">
+                            <div style="font-size: 2em; font-weight: 700; color: #c62828;">{{ leave_balance.emergency }}</div>
+                            <div style="color: #555; margin-top: 5px;">Emergency</div>
+                        </div>
+                    </div>
+                    <div style="margin-top: 20px; padding-top: 20px; border-top: 2px solid #f0f0f0;">
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+                            <span style="font-weight: 600;">Pending Requests:</span>
+                            <span style="color: #ff9800; font-weight: 700;">{{ pending_leaves_count }}</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between;">
+                            <span style="font-weight: 600;">Approved Leaves:</span>
+                            <span style="color: #4caf50; font-weight: 700;">{{ approved_leaves_count }}</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Work Schedule -->
+                <div class="card">
+                    <div class="card-header">
+                        <h2><i class="fas fa-business-time"></i> Work Schedule</h2>
+                    </div>
+                    <div style="line-height: 2.5;">
+                        <div style="display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #f0f0f0;">
+                            <span><i class="fas fa-door-open" style="color: #667eea;"></i> Office Start:</span>
+                            <span style="font-weight: 600; color: #333;">10:00 AM</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #f0f0f0;">
+                            <span><i class="fas fa-door-closed" style="color: #f44336;"></i> Office End:</span>
+                            <span style="font-weight: 600; color: #333;">7:00 PM</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #f0f0f0;">
+                            <span><i class="fas fa-clock" style="color: #ff9800;"></i> Minimum Hours:</span>
+                            <span style="font-weight: 600; color: #333;">9 Hours</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; padding: 10px 0;">
+                            <span><i class="fas fa-business-time" style="color: #4caf50;"></i> Working Days:</span>
+                            <span style="font-weight: 600; color: #333;">Mon - Sat</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Leaves Modal -->
+        <div class="modal fade" id="leavesModal" tabindex="-1">
+            <div class="modal-dialog modal-lg">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">
+                            <i class="fas fa-umbrella-beach"></i> Leave Management
+                        </h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <!-- Apply Leave Form -->
+                        <div class="card mb-4">
+                            <div class="card-header">
+                                <h5 style="margin: 0; color: #333;">
+                                    <i class="fas fa-plus-circle"></i> Apply for Leave
+                                </h5>
+                            </div>
+                            <div class="card-body">
+                                <form id="leaveForm" class="leave-form">
+                                    <div class="form-group">
+                                        <label for="leaveType"><i class="fas fa-list"></i> Leave Type *</label>
+                                        <select id="leaveType" required>
+                                            <option value="">Select Leave Type</option>
+                                            <option value="Sick">Sick Leave ({{ leave_balance.sick }} remaining)</option>
+                                            <option value="Casual">Casual Leave ({{ leave_balance.casual }} remaining)</option>
+                                            <option value="Earned">Earned Leave ({{ leave_balance.earned }} remaining)</option>
+                                            <option value="Emergency">Emergency Leave ({{ leave_balance.emergency }} remaining)</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="startDate"><i class="fas fa-calendar-day"></i> Start Date *</label>
+                                        <input type="date" id="startDate" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="endDate"><i class="fas fa-calendar-day"></i> End Date *</label>
+                                        <input type="date" id="endDate" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="leaveReason"><i class="fas fa-sticky-note"></i> Reason *</label>
+                                        <textarea id="leaveReason" rows="3" placeholder="Please provide a reason for your leave..." required></textarea>
+                                    </div>
+                                    <button type="submit" class="btn-leave">
+                                        <i class="fas fa-paper-plane"></i> Submit Leave Application
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                        
+                        <!-- Leave History -->
+                        <div class="card">
+                            <div class="card-header">
+                                <h5 style="margin: 0; color: #333;">
+                                    <i class="fas fa-history"></i> My Leave History
+                                </h5>
+                            </div>
+                            <div class="card-body" style="max-height: 300px; overflow-y: auto;">
+                                {% if my_leaves %}
+                                    {% for leave in my_leaves %}
+                                        <div class="recent-activity-item" style="padding: 12px;">
+                                            <div class="activity-info">
+                                                <div class="title" style="display: flex; align-items: center; gap: 10px;">
+                                                    <span style="font-size: 1.2em;">
+                                                        {% if leave.status == 'Approved' %}
+                                                            <i class="fas fa-check-circle" style="color: #4caf50;"></i>
+                                                        {% elif leave.status == 'Rejected' %}
+                                                            <i class="fas fa-times-circle" style="color: #f44336;"></i>
+                                                        {% else %}
+                                                            <i class="fas fa-clock" style="color: #ff9800;"></i>
+                                                        {% endif %}
+                                                    </span>
+                                                    {{ leave.leave_type }} Leave
+                                                </div>
+                                                <div class="desc">
+                                                    {{ leave.start_date.strftime('%b %d') }} - {{ leave.end_date.strftime('%b %d, %Y') }}
+                                                    {% if leave.status == 'Rejected' %}
+                                                        <br><small style="color: #f44336;"><i class="fas fa-exclamation-triangle"></i> {{ leave.rejection_reason|default('No reason provided') }}</small>
+                                                    {% endif %}
+                                                </div>
+                                            </div>
+                                            <div class="activity-time">
+                                                <span class="badge badge-{{ 'success' if leave.status == 'Approved' else 'danger' if leave.status == 'Rejected' else 'warning' }}">
+                                                    {{ leave.status }}
+                                                </span>
+                                            </div>
+                                        </div>
+                                    {% endfor %}
+                                {% else %}
+                                    <div style="text-align: center; padding: 30px; color: #999;">
+                                        <i class="fas fa-info-circle" style="font-size: 3em; margin-bottom: 10px;"></i>
+                                        <p>No leave applications yet</p>
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Holidays Modal - ENHANCED INDIAN HOLIDAYS -->
+        <div class="modal fade" id="holidaysModal" tabindex="-1">
+            <div class="modal-dialog modal-xl">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">
+                            <i class="fas fa-calendar-day"></i> 🇮🇳 Indian Public Holidays Calendar
+                            <span class="holiday-count-badge">{{ all_holidays|length }} holidays</span>
+                        </h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="alert alert-info mb-4">
+                            <i class="fas fa-info-circle"></i>
+                            <strong>Note:</strong> This list includes National Holidays and Major Festivals observed across India.
+                            State-specific holidays may vary.
+                        </div>
+                        
+                        <!-- Group holidays by year -->
+                        {% set current_year_holidays = [] %}
+                        {% set next_year_holidays = [] %}
+                        {% for holiday in all_holidays %}
+                            {% if holiday.date.year == current_year %}
+                                {% set _ = current_year_holidays.append(holiday) %}
+                            {% else %}
+                                {% set _ = next_year_holidays.append(holiday) %}
+                            {% endif %}
+                        {% endfor %}
+                        
+                        <!-- Current Year Holidays -->
+                        <div class="holiday-year-section">
+                            <div class="holiday-year-title">
+                                <i class="fas fa-flag holiday-flag"></i> {{ current_year }} Holidays
+                                <span class="holiday-count-badge">{{ current_year_holidays|length }} holidays</span>
+                            </div>
+                            <div class="holiday-grid">
+                                {% for holiday in current_year_holidays %}
+                                    <div class="holiday-card
+                                        {% if holiday.name in ['Republic Day', 'Independence Day', 'Gandhi Jayanti'] %}national
+                                        {% elif 'Festival' in holiday.description or holiday.name in ['Holi', 'Diwali', 'Dussehra', 'Durga Puja', 'Ganesh Chaturthi', 'Makar Sankranti', 'Baisakhi', 'Pongal', 'Onam'] %}festival
+                                        {% else %}religious{% endif %}">
+                                        <div class="holiday-name">
+                                            {% if holiday.name in ['Republic Day', 'Independence Day', 'Gandhi Jayanti'] %}
+                                                <i class="fas fa-flag holiday-flag"></i>
+                                            {% elif holiday.name == 'Diwali' %}
+                                                <i class="fas fa-lightbulb festival-icon" style="color: #ffc107;"></i>
+                                            {% elif holiday.name == 'Holi' %}
+                                                <i class="fas fa-palette festival-icon" style="color: #e91e63;"></i>
+                                            {% elif holiday.name == 'Christmas' %}
+                                                <i class="fas fa-gift festival-icon" style="color: #f44336;"></i>
+                                            {% elif holiday.name == 'Eid al-Fitr' %}
+                                                <i class="fas fa-moon festival-icon" style="color: #3f51b5;"></i>
+                                            {% elif holiday.name == 'Good Friday' %}
+                                                <i class="fas fa-cross festival-icon" style="color: #9c27b0;"></i>
+                                            {% else %}
+                                                <i class="fas fa-calendar-day"></i>
+                                            {% endif %}
+                                            {{ holiday.name }}
+                                            <span class="holiday-date-badge
+                                                {% if holiday.name in ['Republic Day', 'Independence Day', 'Gandhi Jayanti'] %}national
+                                                {% elif 'Festival' in holiday.description or holiday.name in ['Holi', 'Diwali', 'Dussehra', 'Durga Puja', 'Ganesh Chaturthi', 'Makar Sankranti', 'Baisakhi', 'Pongal', 'Onam'] %}festival
+                                                {% else %}religious{% endif %}">
+                                                {{ holiday.date.strftime('%d %b') }}
+                                            </span>
+                                        </div>
+                                        <div class="holiday-date-full">
+                                            <i class="fas fa-calendar"></i>
+                                            {{ holiday.date.strftime('%A, %B %d, %Y') }}
+                                            <span class="holiday-type
+                                                {% if holiday.name in ['Republic Day', 'Independence Day', 'Gandhi Jayanti'] %}national
+                                                {% elif 'Festival' in holiday.description or holiday.name in ['Holi', 'Diwali', 'Dussehra', 'Durga Puja', 'Ganesh Chaturthi', 'Makar Sankranti', 'Baisakhi', 'Pongal', 'Onam'] %}festival
+                                                {% else %}religious{% endif %}">
+                                                {% if holiday.name in ['Republic Day', 'Independence Day', 'Gandhi Jayanti'] %}National Holiday
+                                                {% elif holiday.name in ['Holi', 'Diwali', 'Dussehra', 'Durga Puja', 'Ganesh Chaturthi', 'Makar Sankranti', 'Baisakhi', 'Pongal', 'Onam'] %}Festival
+                                                {% else %}Religious Holiday{% endif %}
+                                            </span>
+                                        </div>
+                                        <div class="holiday-description">
+                                            <i class="fas fa-info-circle"></i> {{ holiday.description }}
+                                        </div>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        
+                        <!-- Next Year Holidays -->
+                        {% if next_year_holidays|length > 0 %}
+                            <div class="holiday-year-section" style="border-top: 2px dashed #e0e0e0; padding-top: 30px;">
+                                <div class="holiday-year-title">
+                                    <i class="fas fa-sun holiday-flag"></i> {{ current_year + 1 }} Upcoming Holidays
+                                    <span class="holiday-count-badge">{{ next_year_holidays|length }} holidays</span>
+                                </div>
+                                <div class="holiday-grid">
+                                    {% for holiday in next_year_holidays %}
+                                        <div class="holiday-card
+                                            {% if holiday.name in ['Republic Day', 'Independence Day', 'Gandhi Jayanti'] %}national
+                                            {% elif 'Festival' in holiday.description or holiday.name in ['Holi', 'Diwali', 'Dussehra', 'Durga Puja', 'Ganesh Chaturthi', 'Makar Sankranti', 'Baisakhi', 'Pongal', 'Onam'] %}festival
+                                            {% else %}religious{% endif %}">
+                                            <div class="holiday-name">
+                                                {% if holiday.name in ['Republic Day', 'Independence Day', 'Gandhi Jayanti'] %}
+                                                    <i class="fas fa-flag holiday-flag"></i>
+                                                {% elif holiday.name == 'Diwali' %}
+                                                    <i class="fas fa-lightbulb festival-icon" style="color: #ffc107;"></i>
+                                                {% elif holiday.name == 'Holi' %}
+                                                    <i class="fas fa-palette festival-icon" style="color: #e91e63;"></i>
+                                                {% elif holiday.name == 'Christmas' %}
+                                                    <i class="fas fa-gift festival-icon" style="color: #f44336;"></i>
+                                                {% elif holiday.name == 'Eid al-Fitr' %}
+                                                    <i class="fas fa-moon festival-icon" style="color: #3f51b5;"></i>
+                                                {% elif holiday.name == 'Good Friday' %}
+                                                    <i class="fas fa-cross festival-icon" style="color: #9c27b0;"></i>
+                                                {% else %}
+                                                    <i class="fas fa-calendar-day"></i>
+                                                {% endif %}
+                                                {{ holiday.name }}
+                                                <span class="holiday-date-badge
+                                                    {% if holiday.name in ['Republic Day', 'Independence Day', 'Gandhi Jayanti'] %}national
+                                                    {% elif 'Festival' in holiday.description or holiday.name in ['Holi', 'Diwali', 'Dussehra', 'Durga Puja', 'Ganesh Chaturthi', 'Makar Sankranti', 'Baisakhi', 'Pongal', 'Onam'] %}festival
+                                                    {% else %}religious{% endif %}">
+                                                    {{ holiday.date.strftime('%d %b') }}
+                                                </span>
+                                            </div>
+                                            <div class="holiday-date-full">
+                                                <i class="fas fa-calendar"></i>
+                                                {{ holiday.date.strftime('%A, %B %d, %Y') }}
+                                                <span class="holiday-type
+                                                    {% if holiday.name in ['Republic Day', 'Independence Day', 'Gandhi Jayanti'] %}national
+                                                    {% elif 'Festival' in holiday.description or holiday.name in ['Holi', 'Diwali', 'Dussehra', 'Durga Puja', 'Ganesh Chaturthi', 'Makar Sankranti', 'Baisakhi', 'Pongal', 'Onam'] %}festival
+                                                    {% else %}religious{% endif %}">
+                                                    {% if holiday.name in ['Republic Day', 'Independence Day', 'Gandhi Jayanti'] %}National Holiday
+                                                    {% elif holiday.name in ['Holi', 'Diwali', 'Dussehra', 'Durga Puja', 'Ganesh Chaturthi', 'Makar Sankranti', 'Baisakhi', 'Pongal', 'Onam'] %}Festival
+                                                    {% else %}Religious Holiday{% endif %}
+                                                </span>
+                                            </div>
+                                            <div class="holiday-description">
+                                                <i class="fas fa-info-circle"></i> {{ holiday.description }}
+                                            </div>
+                                        </div>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        {% endif %}
+                        
+                        <div class="alert alert-warning mt-4">
+                            <i class="fas fa-exclamation-triangle"></i>
+                            <strong>Planning Ahead:</strong> Festival dates (Diwali, Eid, etc.) may vary slightly based on lunar calendar.
+                            Please verify exact dates closer to the event.
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                            <i class="fas fa-times"></i> Close
+                        </button>
+                        <button type="button" class="btn btn-primary" onclick="window.print()">
+                            <i class="fas fa-print"></i> Print Holiday Calendar
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Insufficient Hours Warning Modal -->
+        <div class="modal fade insufficient-hours-modal" id="insufficientHoursModal" tabindex="-1">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-body">
+                        <div class="warning-icon">
+                            <i class="fas fa-exclamation-triangle"></i>
+                        </div>
+                        <div class="message">
+                            Insufficient Work Hours!
+                        </div>
+                        <div>
+                            You have worked only
+                            <div class="current-hours" id="modalWorkedHours">0 hours</div>
+                            today.
+                        </div>
+                        <div class="required-hours">
+                            <i class="fas fa-info-circle"></i> Minimum required: 9 hours
+                        </div>
+                        <div style="margin-top: 25px; display: flex; gap: 15px; justify-content: center;">
+                            <button class="btn btn-secondary" data-bs-dismiss="modal" style="padding: 10px 30px;">
+                                <i class="fas fa-clock"></i> Continue Working
+                            </button>
+                            <button class="btn btn-danger" id="forceCheckoutBtn" style="padding: 10px 30px;">
+                                <i class="fas fa-sign-out-alt"></i> Force Check Out
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Toast Notification -->
+        <div id="toastNotification" class="toast" style="display: none;">
+            <div style="padding: 15px;">
+                <div style="display: flex; align-items: center; gap: 15px;">
+                    <i class="fas fa-check-circle" id="toastIcon" style="font-size: 2em;"></i>
+                    <div>
+                        <div style="font-weight: 700; font-size: 1.1em;" id="toastTitle">Success</div>
+                        <div id="toastMessage">Operation completed successfully</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // ========== MULTI-FORMAT AVATAR LOADER ==========
+        document.addEventListener('DOMContentLoaded', function() {
+            const basePath = "{{ url_for('static', filename='images/known_faces/') }}";
+            const defaultAvatar = "{{ url_for('static', filename='images/default-avatar.png') }}";
+            const formats = ['.jpg', '.jpeg', '.png', '.webp', '.gif'];
+            
+            function loadAvatar(imgElement) {
+                const username = imgElement.getAttribute('data-username');
+                let currentIndex = 0;
+                
+                function tryNextFormat() {
+                    if (currentIndex >= formats.length) {
+                        // All formats failed - use default avatar
+                        imgElement.src = defaultAvatar;
+                        console.log(`✅ Using default avatar for ${username}`);
+                        return;
+                    }
+                    
+                    const format = formats[currentIndex];
+                    const testImg = new Image();
+                    
+                    testImg.onload = function() {
+                        imgElement.src = basePath + username + format;
+                        console.log(`✅ Loaded ${username}${format}`);
+                    };
+                    
+                    testImg.onerror = function() {
+                        currentIndex++;
+                        tryNextFormat();
+                    };
+                    
+                    testImg.src = basePath + username + format;
+                }
+                
+                tryNextFormat();
+            }
+            
+            // Apply to all avatars with class 'avatar-img'
+            document.querySelectorAll('.avatar-img').forEach(img => {
+                loadAvatar(img);
+            });
+        });
+        
+        // ========== EXISTING DASHBOARD JAVASCRIPT ==========
+        // DOM Elements
+        const startCameraBtn = document.getElementById('start-camera');
+        const checkoutBtn = document.getElementById('checkout-btn');
+        const video = document.getElementById('video');
+        const canvas = document.getElementById('canvas');
+        const resultDiv = document.getElementById('result');
+        const currentTimeEl = document.getElementById('currentTime');
+        const currentHoursEl = document.getElementById('currentHours');
+        const workedHoursEl = document.getElementById('workedHours');
+        const hoursWarningEl = document.getElementById('hoursWarning');
+        const modalWorkedHoursEl = document.getElementById('modalWorkedHours');
+        const insufficientHoursModal = new bootstrap.Modal(document.getElementById('insufficientHoursModal'));
+        const toastEl = document.getElementById('toastNotification');
+        const cameraStatus = document.getElementById('cameraStatus');
+        const cameraIcon = document.getElementById('cameraIcon');
+        const cameraButtonText = document.getElementById('cameraButtonText');
+        let stream = null;
+        let cameraStarted = false;
+        let checkInTime = null;
+        let workedHoursFloat = {{ worked_hours_float|default(0) }};
+        
+        // Debug logging
+        console.log('=== Dashboard Loaded ===');
+        console.log('Camera button:', startCameraBtn);
+        console.log('Checkout button:', checkoutBtn);
+        console.log('Video element:', video);
+        console.log('Camera API available:', !!navigator.mediaDevices);
+        console.log('========================');
+        
+        // Initialize
+        window.addEventListener('load', function() {
+            // Set check-in time if already checked in
+            {% if today_attendance and not today_attendance.check_out %}
+            checkInTime = new Date("{{ today_attendance.check_in.strftime('%Y-%m-%d %H:%M:%S') }}");
+            updateWorkedHours();
+            setInterval(updateWorkedHours, 60000); // Update every minute
+            {% endif %}
+            
+            // Update clock
+            updateClock();
+            setInterval(updateClock, 1000);
+            
+            // Set min date for leave form
+            const today = new Date().toISOString().split('T')[0];
+            if (document.getElementById('startDate')) {
+                document.getElementById('startDate').min = today;
+                document.getElementById('endDate').min = today;
+            }
+        });
+        
+        // Update clock
+        function updateClock() {
+            const now = new Date();
+            currentTimeEl.textContent = now.toLocaleTimeString('en-US', { 
+                hour: '2-digit', 
+                minute: '2-digit',
+                second: '2-digit',
+                hour12: true 
+            });
+        }
+        
+        // Update worked hours (for checked-in users)
+        function updateWorkedHours() {
+            if (!checkInTime) return;
+            
+            const now = new Date();
+            const diffMs = now - checkInTime;
+            const diffHours = diffMs / (1000 * 60 * 60);
+            const diffMinutes = Math.floor((diffMs % (1000 * 60 * 60)) / (1000 * 60));
+            
+            currentHoursEl.textContent = `${Math.floor(diffHours)}h ${diffMinutes}m`;
+            
+            // Update global variable for checkout validation
+            workedHoursFloat = diffHours;
+        }
+        
+        // Show Camera Status
+        function showCameraStatus(message, type) {
+            cameraStatus.style.display = 'block';
+            
+            if (type === 'success') {
+                cameraStatus.className = 'success';
+                cameraStatus.innerHTML = '<i class="fas fa-check-circle" style="margin-right: 8px;"></i>' + message;
+            } else if (type === 'error') {
+                cameraStatus.className = 'error';
+                cameraStatus.innerHTML = '<i class="fas fa-exclamation-circle" style="margin-right: 8px;"></i>' + message;
+            } else {
+                cameraStatus.className = 'info';
+                cameraStatus.innerHTML = '<i class="fas fa-spinner fa-spin" style="margin-right: 8px;"></i>' + message;
+            }
+        }
+        
+        // Start Camera for Check-in
+        startCameraBtn?.addEventListener('click', async () => {
+            try {
+                // Update UI for loading state
+                cameraIcon.className = 'fas fa-spinner fa-spin';
+                cameraButtonText.textContent = 'Accessing Camera...';
+                startCameraBtn.disabled = true;
+                
+                console.log('Requesting camera access...');
+                
+                // Request camera access
+                stream = await navigator.mediaDevices.getUserMedia({ 
+                    video: { 
+                        width: { ideal: 640 },
+                        height: { ideal: 480 }
+                    } 
+                });
+                
+                console.log('✅ Camera access granted');
+                
+                // Set stream to video element
+                video.srcObject = stream;
+                video.style.display = 'block';
+                document.getElementById('camera-container').style.display = 'block';
+                
+                // Update UI
+                cameraStarted = true;
+                cameraIcon.className = 'fas fa-video';
+                cameraButtonText.textContent = 'Camera Active ✓';
+                startCameraBtn.style.background = 'linear-gradient(135deg, #45a049 0%, #4caf50 100%)';
+                
+                showCameraStatus('Camera active! Point your face to the camera.', 'success');
+                
+                // Auto-checkin after 3 seconds
+                setTimeout(() => {
+                    captureAttendance();
+                }, 3000);
+                
+            } catch (err) {
+                console.error('❌ Camera error:', err);
+                
+                // Reset UI
+                if (cameraIcon) {
+                    cameraIcon.className = 'fas fa-video';
+                    cameraButtonText.textContent = 'Start Camera';
+                    startCameraBtn.disabled = false;
+                }
+                
+                // Show specific error message
+                let errorMessage = 'Camera access denied or not available.';
+                
+                if (err.name === 'NotAllowedError') {
+                    errorMessage = 'Please allow camera access in browser settings.';
+                } else if (err.name === 'NotFoundError') {
+                    errorMessage = 'No camera found on this device.';
+                } else if (err.name === 'NotReadableError') {
+                    errorMessage = 'Camera is in use by another app.';
+                }
+                
+                showToast('error', 'Camera Error', errorMessage);
+                showCameraStatus(errorMessage, 'error');
+                
+                // Stop any partial stream
+                if (stream) {
+                    stream.getTracks().forEach(track => track.stop());
+                    stream = null;
+                }
+            }
+        });
+        
+        // Capture Attendance (for Check-in)
+        function captureAttendance() {
+            if (!cameraStarted || !stream) {
+                showToast('warning', 'Camera Not Ready', 'Please start the camera first');
+                return;
+            }
+            
+            // Draw video frame to canvas
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(video, 0, 0, 320, 240);
+            
+            // Get image data
+            canvas.toBlob((blob) => {
+                if (!blob) {
+                    showToast('error', 'Capture Failed', 'Unable to capture image');
+                    return;
+                }
+                
+                console.log('📸 Image captured, size:', blob.size, 'bytes');
+                
+                let formData = new FormData();
+                formData.append('image', blob, 'attendance.jpg');
+                
+                // Show loading
+                resultDiv.innerHTML = `
+                    <div class="text-center" style="padding: 20px;">
+                        <div class="spinner-border text-primary" style="width: 3rem; height: 3rem;"></div> 
+                        <div style="margin-top: 10px; font-weight: 600;">Processing Attendance...</div>
+                    </div>
+                `;
+                
+                // Send to server
+                fetch('/mark-attendance', {
+                    method: 'POST',
+                    body: formData
+                })
+                .then(response => response.json())
+                .then(data => {
+                    console.log('Server response:', data);
+                    
+                    if (data.success) {
+                        resultDiv.innerHTML = `
+                            <div class="text-center" style="padding: 30px;">
+                                <div style="font-size: 4em; color: #4caf50; margin-bottom: 15px;">
+                                    <i class="fas fa-check-circle"></i>
+                                </div>
+                                <div style="font-size: 1.3em; font-weight: 700; color: #333; margin-bottom: 10px;">
+                                    ${data.message}
+                                </div>
+                                ${data.confidence ? `<div style="color: #666;">Confidence: ${data.confidence}</div>` : ''}
+                            </div>
+                        `;
+                        
+                        showToast('success', 'Check-in Successful', data.message);
+                        setTimeout(() => location.reload(), 2000);
+                    } else {
+                        resultDiv.innerHTML = `
+                            <div class="text-center" style="padding: 30px;">
+                                <div style="font-size: 4em; color: #f44336; margin-bottom: 15px;">
+                                    <i class="fas fa-times-circle"></i>
+                                </div>
+                                <div style="font-size: 1.3em; font-weight: 700; color: #333; margin-bottom: 10px;">
+                                    ${data.message}
+                                </div>
+                            </div>
+                        `;
+                        showToast('error', 'Attendance Failed', data.message);
+                        
+                        // Re-enable camera button after failure
+                        setTimeout(() => {
+                            if (cameraIcon) {
+                                cameraIcon.className = 'fas fa-video';
+                                cameraButtonText.textContent = 'Retry Camera';
+                                startCameraBtn.disabled = false;
+                            }
+                        }, 2000);
+                    }
+                })
+                .catch(error => {
+                    console.error('Fetch error:', error);
+                    showToast('error', 'Network Error', 'Please try again');
+                    
+                    if (cameraIcon) {
+                        cameraIcon.className = 'fas fa-video';
+                        cameraButtonText.textContent = 'Retry Camera';
+                        startCameraBtn.disabled = false;
+                    }
+                });
+            }, 'image/jpeg', 0.9);
+        }
+        
+        // Check-out Button Handler (No Camera Needed)
+        checkoutBtn?.addEventListener('click', () => {
+            // Show confirmation dialog
+            if (!confirm('Are you sure you want to check out now?')) {
+                return;
+            }
+            
+            // Show loading
+            resultDiv.innerHTML = `
+                <div class="text-center" style="padding: 20px;">
+                    <div class="spinner-border text-danger" style="width: 3rem; height: 3rem;"></div> 
+                    <div style="margin-top: 10px; font-weight: 600;">Processing Check-out...</div>
+                </div>
+            `;
+            
+            // Call checkout endpoint (no image needed)
+            fetch('/checkout', {
+                method: 'POST'
+            })
+            .then(response => response.json())
+            .then(data => {
+                console.log('Checkout response:', data);
+                
+                if (data.success && data.action === 'checkout') {
+                    // Check if hours are insufficient
+                    if (data.worked_hours < 9) {
+                        // Show warning modal
+                        document.getElementById('modalWorkedHours').textContent = `${data.worked_hours.toFixed(1)} hours`;
+                        insufficientHoursModal.show();
+                    } else {
+                        // Success - reload page
+                        resultDiv.innerHTML = `
+                            <div class="text-center" style="padding: 30px;">
+                                <div style="font-size: 4em; color: #f44336; margin-bottom: 15px;">
+                                    <i class="fas fa-sign-out-alt"></i>
+                                </div>
+                                <div style="font-size: 1.3em; font-weight: 700; color: #333; margin-bottom: 10px;">
+                                    Check-out Successful!
+                                </div>
+                                <div style="color: #666;">
+                                    Total Hours: ${data.worked_hours.toFixed(1)} hours
+                                </div>
+                            </div>
+                        `;
+                        
+                        showToast('success', 'Check-out Successful', 'Have a great day!');
+                        setTimeout(() => location.reload(), 2000);
+                    }
+                } else {
+                    showToast('error', 'Check-out Failed', data.message || 'Unable to process check-out');
+                    resultDiv.innerHTML = '';
+                }
+            })
+            .catch(error => {
+                console.error('Checkout error:', error);
+                showToast('error', 'Network Error', 'Please try again');
+                resultDiv.innerHTML = '';
+            });
+        });
+        
+        // Force checkout
+        document.getElementById('forceCheckoutBtn')?.addEventListener('click', () => {
+            showToast('warning', 'Checked Out', 'Work hours below minimum requirement');
+            setTimeout(() => location.reload(), 1500);
+        });
+        
+        // Leave Form Submission
+        document.getElementById('leaveForm')?.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const formData = {
+                leave_type: document.getElementById('leaveType').value,
+                start_date: document.getElementById('startDate').value,
+                end_date: document.getElementById('endDate').value,
+                reason: document.getElementById('leaveReason').value
+            };
+            
+            // Validate dates
+            if (new Date(formData.start_date) > new Date(formData.end_date)) {
+                showToast('error', 'Invalid Dates', 'Start date cannot be after end date');
+                return;
+            }
+            
+            fetch('/apply-leave', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(formData)
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showToast('success', 'Leave Applied', data.message);
+                    setTimeout(() => location.reload(), 1500);
+                } else {
+                    showToast('error', 'Error', data.message || 'Failed to apply leave');
+                }
+            })
+            .catch(error => {
+                showToast('error', 'Network Error', 'Please try again');
+            });
+        });
+        
+        // Show Toast Notification
+        function showToast(type, title, message) {
+            toastEl.className = `toast ${type}`;
+            document.getElementById('toastTitle').textContent = title;
+            document.getElementById('toastMessage').textContent = message;
+            
+            // Set icon based on type
+            const iconEl = document.getElementById('toastIcon');
+            if (type === 'success') {
+                iconEl.className = 'fas fa-check-circle';
+                iconEl.style.color = '#4caf50';
+            } else if (type === 'error') {
+                iconEl.className = 'fas fa-times-circle';
+                iconEl.style.color = '#f44336';
+            } else if (type === 'warning') {
+                iconEl.className = 'fas fa-exclamation-triangle';
+                iconEl.style.color = '#ff9800';
+            }
+            
+            toastEl.style.display = 'block';
+            toastEl.style.opacity = '1';
+            
+            // Auto-hide after 3 seconds
+            setTimeout(() => {
+                toastEl.style.opacity = '0';
+                setTimeout(() => {
+                    toastEl.style.display = 'none';
+                }, 500);
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
